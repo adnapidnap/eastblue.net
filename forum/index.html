@@ -187,36 +187,47 @@
 
 <script>
 
-  fetch('https://discord.com')
-    .then(response => response.json())
-    .then(data => {
-      document.getElementById('discord-server-name').textContent = data.name || 'Discord';
-      document.getElementById('discord-count').textContent = `${data.presence_count} en ligne`;
-      
-      if (data.instant_invite) {
-        document.getElementById('discord-invite').href = data.instant_invite;
-      }
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('https://discord.com')
+      .then(response => {
+        if (!response.ok) throw new Error('Widget désactivé sur Discord');
+        return response.json();
+      })
+      .then(data => {
+        const nameEl = document.getElementById('discord-server-name');
+        const countEl = document.getElementById('discord-count');
+        const inviteEl = document.getElementById('discord-invite');
+        const list = document.getElementById('discord-members');
 
-      const list = document.getElementById('discord-members');
-      data.members.forEach(member => {
-        const li = document.createElement('li');
-        li.style.cssText = 'display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; color: #dbdee1;';
-        
-        const statusColor = member.status === 'online' ? '#23a55a' : member.status === 'idle' ? '#f0b232' : '#f23f43';
-        
-        li.innerHTML = `
-          <div style="position: relative; margin-right: 10px;">
-            <img src="${member.avatar_url}" alt="" style="width: 28px; height: 28px; border-radius: 50%; display: block;">
-            <span style="position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; background: ${statusColor}; border: 2px solid #2b2d31; border-radius: 50%;"></span>
-          </div>
-          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${member.username}</span>
-        `;
-        list.appendChild(li);
+        if (nameEl) nameEl.textContent = data.name || 'Discord';
+        if (countEl) countEl.textContent = `${data.presence_count ?? 0} en ligne`;
+        if (inviteEl && data.instant_invite) inviteEl.href = data.instant_invite;
+
+        if (list && Array.isArray(data.members)) {
+          list.innerHTML = '';
+          data.members.forEach(member => {
+            const li = document.createElement('li');
+            li.style.cssText = 'display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; color: #dbdee1;';
+            
+            const statusColor = member.status === 'online' ? '#23a55a' : member.status === 'idle' ? '#f0b232' : '#f23f43';
+            
+            li.innerHTML = `
+              <div style="position: relative; margin-right: 10px; width: 28px; height: 28px; background: #5865F2; border-radius: 50%; flex-shrink: 0;">
+                <img src="${member.avatar_url}" alt="" onerror="this.style.display='none'" style="width: 28px; height: 28px; border-radius: 50%; display: block;">
+                <span style="position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; background: ${statusColor}; border: 2px solid #2b2d31; border-radius: 50%;"></span>
+              </div>
+              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${member.username}</span>
+            `;
+            list.appendChild(li);
+          });
+        }
+      })
+      .catch(err => {
+        const countEl = document.getElementById('discord-count');
+        if (countEl) countEl.textContent = 'Indisponible';
+        console.error('Erreur Discord Widget:', err);
       });
-    })
-    .catch(() => {
-      document.getElementById('discord-count').textContent = 'Hors ligne';
-    });
+  });
 
 </script>
 
