@@ -17,11 +17,27 @@
 </div>
 <aside class="discord-sidebar">
   <p class="discord-msg">Forum inactif, rejoignez-nous sur Discord</p>
-  <iframe src="https://discord.com/widget?id=202437872714907648&theme=dark"
-          width="350" height="500"
-          allowtransparency="true" frameborder="0"
-          sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
-  </iframe>
+
+  <div id="discord-widget-custom" style="width: 350px; height: 500px; box-sizing: border-box; font-family: 'gg sans', 'Noto Sans', sans-serif; background: #2b2d31; color: #fff; border-radius: 5px; display: flex; flex-direction: column; overflow: hidden;">
+    <!-- En-tête Discord -->
+    <div style="background: #5865F2; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+      <strong id="discord-server-name" style="font-size: 16px;">Discord</strong>
+      <span id="discord-count" style="font-size: 13px; opacity: 0.9;">Chargement...</span>
+    </div>
+
+    <!-- Liste des membres en ligne -->
+    <div style="flex: 1; padding: 12px 16px; overflow-y: auto;">
+      <p style="margin: 0 0 10px 0; font-size: 12px; font-weight: bold; text-transform: uppercase; color: #b5bac1;">Membres en ligne</p>
+      <ul id="discord-members" style="list-style: none; padding: 0; margin: 0;"></ul>
+    </div>
+
+    <!-- Pied de page avec bouton rejoindre -->
+    <div style="background: #1e1f22; padding: 12px 16px; display: flex; justify-content: flex-end; align-items: center;">
+      <a id="discord-invite" href="#" target="_blank" rel="noopener noreferrer" style="background: #248046; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; font-weight: 500;">
+        Rejoindre le serveur
+      </a>
+    </div>
+  </div>
 </aside>
 <header class="site-header" data-pagefind-ignore>
   <div class="container">
@@ -170,25 +186,38 @@
 </div>
 
 <script>
-window.addEventListener('DOMContentLoaded', () => {
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape')
-      document.getElementById('search-overlay').classList.remove('active');
-  });
-  new PagefindUI({
-    element: "#search",
-    showImages: false,
-    excerptLength: 30,
-    resetStyles: false,
-    translations: {
-      placeholder: "Rechercher dans le forum…",
-      zero_results: "Aucun résultat pour [SEARCH_TERM]",
-      clear_search: "Réinitialiser",
-      load_more: "Voir plus de résultats",
-      search_label: "Rechercher"
-    }
-  });
-});
+
+  fetch('https://discord.com')
+    .then(response => response.json())
+    .then(data => {
+      document.getElementById('discord-server-name').textContent = data.name || 'Discord';
+      document.getElementById('discord-count').textContent = `${data.presence_count} en ligne`;
+      
+      if (data.instant_invite) {
+        document.getElementById('discord-invite').href = data.instant_invite;
+      }
+
+      const list = document.getElementById('discord-members');
+      data.members.forEach(member => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; color: #dbdee1;';
+        
+        const statusColor = member.status === 'online' ? '#23a55a' : member.status === 'idle' ? '#f0b232' : '#f23f43';
+        
+        li.innerHTML = `
+          <div style="position: relative; margin-right: 10px;">
+            <img src="${member.avatar_url}" alt="" style="width: 28px; height: 28px; border-radius: 50%; display: block;">
+            <span style="position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; background: ${statusColor}; border: 2px solid #2b2d31; border-radius: 50%;"></span>
+          </div>
+          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${member.username}</span>
+        `;
+        list.appendChild(li);
+      });
+    })
+    .catch(() => {
+      document.getElementById('discord-count').textContent = 'Hors ligne';
+    });
+
 </script>
 
 </body>
