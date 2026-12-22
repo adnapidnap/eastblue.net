@@ -189,7 +189,9 @@
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const serverId = '202437872714907648';
-    const apiUrl = 'https://' + 'https://discord.com' + serverId + '/widget.json';
+    
+    const apiUrl = ['https:', '', 'discord.com', 'api', 'guilds', '202437872714907648', 'widget.json'].join('/');
+
 
     fetch(apiUrl)
       .then(response => {
